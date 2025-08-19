@@ -1,6 +1,7 @@
 package com.geetha.application.controller;
 
-import com.geetha.application.dto.HotelDto;
+import com.geetha.application.dto.HotelRequestDto;
+import com.geetha.application.dto.HotelResponseDto;
 import com.geetha.domain.service.HotelService;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
@@ -22,19 +23,19 @@ public class HotelController {
     }
 
     @PostMapping
-    public ResponseEntity<HotelDto> addHotel(@RequestBody @Valid HotelDto hotelDto){
-        log.info("Create new hotel {}",hotelDto);
-        return new ResponseEntity<>(hotelService.addHotel(hotelDto), HttpStatus.CREATED);
+    public ResponseEntity<HotelResponseDto> addHotel(@RequestBody @Valid HotelRequestDto hotelRequestDto){
+        log.info("Create new hotel {}", hotelRequestDto);
+        return new ResponseEntity<>(hotelService.addHotel(hotelRequestDto), HttpStatus.CREATED);
     }
 
     @GetMapping("{id}")
-    public ResponseEntity<HotelDto> getHotel(@PathVariable("id") int hotelId){
+    public ResponseEntity<HotelResponseDto> getHotel(@PathVariable("id") int hotelId){
         log.info("Get hotel for id {}",hotelId);
         return new ResponseEntity<>(hotelService.getHotel(hotelId),HttpStatus.FOUND);
     }
 
     @GetMapping
-    public ResponseEntity<List<HotelDto>> getAllHotels(){
+    public ResponseEntity<List<HotelResponseDto>> getAllHotels(){
         log.info("Get all hotels");
         return new ResponseEntity<>(hotelService.getAllHotels(),HttpStatus.OK);
     }

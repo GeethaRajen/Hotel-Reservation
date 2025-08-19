@@ -5,6 +5,7 @@ import com.geetha.application.mapper.CommonMapper;
 import com.geetha.domain.entity.Hotel;
 import com.geetha.domain.entity.Room;
 import com.geetha.domain.repository.RoomRepository;
+import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -23,19 +24,27 @@ public class RoomServiceImpl implements RoomService {
     }
 
     @Override
+    @Transactional
     public RoomDto addRoom(RoomDto dto) {
         log.info("Retrieving Hotel object for Room {}", dto);
-        Hotel hotel = CommonMapper.toHotelEntity(hotelService.getHotel(dto.hotelId()));
+        Hotel hotel = CommonMapper.responseDtoToHotelEntity(hotelService.getHotel(dto.hotelId()));
         Room room = CommonMapper.toRoomEntity(dto);
         room.setHotel(hotel);
+
+        if(repository.existsById(room.getRoomId())){
+            throw new IllegalStateException("Duplicate room cannot be created! "+room.getRoomId());
+        }
+        repository.save(room);
+
         log.info("Creating room for hotel {}", hotel);
         return CommonMapper.toRoomDto(repository.save(room));
     }
 
     @Override
-    public void updateRoomAvailability(boolean isAvailable, Integer roomNo, Integer hotelId) {
-        log.info("Updating Availability @ Room No {} in Hotel {} to {}", roomNo, hotelId, isAvailable);
-        repository.updateRoomAvailability(isAvailable, roomNo, hotelId);
+    public void updateRoomAvailability(RoomDto dto) {
+        log.info("Updating Availability @ Room No {} in Hotel {} to {}", dto.roomNo(), dto.hotelId(), dto.isAvailable());
+        Room room = CommonMapper.toRoomEntity(dto);
+        repository.save(room);
     }
 
     @Override
@@ -45,8 +54,8 @@ public class RoomServiceImpl implements RoomService {
     }
 
     @Override
-    public List<RoomDto> getRoomsByAvailability(boolean isAvailable) {
+    public List<RoomDto> getRoomsByAvailability(Integer hotelId, boolean isAvailable) {
         log.info("Get all rooms with available status {}", isAvailable);
-        return repository.findByIsAvailable(isAvailable).stream().map(CommonMapper::toRoomDto).toList();
+        return repository.findByIsAvailableAndHotelHotelId(isAvailable, hotelId).stream().map(CommonMapper::toRoomDto).toList();
     }
 }

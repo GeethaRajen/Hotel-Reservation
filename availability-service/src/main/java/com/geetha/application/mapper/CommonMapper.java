@@ -1,41 +1,56 @@
 package com.geetha.application.mapper;
 
-import com.geetha.application.dto.HotelDto;
+import com.geetha.application.dto.HotelRequestDto;
+import com.geetha.application.dto.HotelResponseDto;
 import com.geetha.application.dto.RoomDto;
 import com.geetha.domain.entity.Address;
 import com.geetha.domain.entity.Hotel;
 import com.geetha.domain.entity.Room;
 import com.geetha.domain.entity.RoomId;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public final class CommonMapper {
-    public static HotelDto toHotelDto(Hotel hotel) {
-        List<RoomDto> roomsDtoList = hotel.getRoomList()
-                .stream()
+    public static HotelResponseDto toHotelDto(Hotel hotel) {
+        List<RoomDto> roomsDtoList = null;
+        if(hotel.getRoomList() != null)
+            roomsDtoList = hotel.getRoomList().stream()
                 .map(CommonMapper::toRoomDto)
                 .toList();
-        return new HotelDto(hotel.getHotelId(),
+        return new HotelResponseDto(hotel.getHotelId(),
                 hotel.getHotelName(),
                 hotel.getAddress().getStreet(),
                 hotel.getAddress().getCity(),
                 hotel.getAddress().getState(),
-                hotel.getAddress().getPinCode(),
+                hotel.getAddress().getPincode(),
                 roomsDtoList);
     }
 
-    public static Hotel toHotelEntity(HotelDto dto) {
+    public static Hotel requestDtoToHotelEntity(HotelRequestDto dto) {
         Hotel hotel = new Hotel();
         Address addr = new Address();
         addr.setCity(dto.city());
         addr.setState(dto.state());
         addr.setStreet(dto.street());
-        addr.setPinCode(dto.pinCode());
+        addr.setPincode(dto.pinCode());
 
         hotel.setHotelName(dto.hotelName());
         hotel.setAddress(addr);
-        hotel.setRoomList(new ArrayList<Room>());
+
+        return hotel;
+    }
+
+    public static Hotel responseDtoToHotelEntity(HotelResponseDto dto) {
+        Hotel hotel = new Hotel();
+        Address addr = new Address();
+        addr.setCity(dto.city());
+        addr.setState(dto.state());
+        addr.setStreet(dto.street());
+        addr.setPincode(dto.pinCode());
+
+        hotel.setHotelId(dto.hotelId());
+        hotel.setHotelName(dto.hotelName());
+        hotel.setAddress(addr);
 
         return hotel;
     }

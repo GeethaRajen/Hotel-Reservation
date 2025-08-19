@@ -1,14 +1,14 @@
 package com.geetha.domain.service;
 
-import com.geetha.application.dto.HotelDto;
-import com.geetha.domain.entity.Hotel;
+import com.geetha.application.dto.HotelRequestDto;
+import com.geetha.application.dto.HotelResponseDto;
 
 import java.util.List;
 
 public interface HotelService {
-    HotelDto addHotel(HotelDto hotel);
+    HotelResponseDto addHotel(HotelRequestDto hotel);
 
-    HotelDto getHotel(Integer hotelId);
+    HotelResponseDto getHotel(Integer hotelId);
 
-    List<HotelDto> getAllHotels();
+    List<HotelResponseDto> getAllHotels();
 }

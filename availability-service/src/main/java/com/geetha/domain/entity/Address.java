@@ -19,5 +19,5 @@ public class Address {
     private String state;
 
     @Column(length = 30)
-    private Integer pinCode;
+    private Integer pincode;
 }

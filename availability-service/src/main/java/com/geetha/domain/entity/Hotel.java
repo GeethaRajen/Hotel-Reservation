@@ -1,16 +1,17 @@
 package com.geetha.domain.entity;
 
 import jakarta.persistence.*;
-import jakarta.validation.Valid;
-import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
 
 @Data
-@Entity
 @NoArgsConstructor
+@Entity
+@Table(uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"street", "state", "city", "pincode"})
+    })
 public class Hotel {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
